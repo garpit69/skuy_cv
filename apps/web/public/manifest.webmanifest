@@ -1,0 +1,41 @@
+{
+  "name": "Skuy_CV — CV Maker Indonesia",
+  "short_name": "Skuy_CV",
+  "description": "Buat CV profesional ramah ATS dalam 10 menit. PDF, DOCX, pratinjau langsung, sinkron antar perangkat.",
+  "id": "/",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "lang": "id",
+  "dir": "ltr",
+  "background_color": "#0a0a0a",
+  "theme_color": "#496e52",
+  "categories": ["productivity", "business"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Buat CV baru",
+      "url": "/dashboard",
+      "description": "Mulai CV baru"
+    },
+    {
+      "name": "Lamaran saya",
+      "url": "/tracker",
+      "description": "Pelacak lamaran kerja"
+    }
+  ]
+}

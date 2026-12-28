@@ -1,0 +1,15 @@
+{
+  "name": "@skuy-cv/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aplikasi mobile Skuy_CV (Capacitor) — build dari web PWA",
+  "scripts": {
+    "sync": "npm run build:web && npx cap sync",
+    "build:web": "node scripts/build-web.mjs",
+    "android": "npx cap open android",
+    "ios": "npx cap open ios"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

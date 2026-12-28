@@ -1,0 +1,673 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===================================================
+   SKUY_CV MODERN REDESIGN TOKENS — "Warm Ivory & Modern Red"
+   Latar krem gading rgb(244, 237, 224) + teks gelap rgb(17, 24, 39) + aksen Modern Red.
+   Nama token dipertahankan agar seluruh aplikasi ikut bertema konsisten.
+   =================================================== */
+:root {
+  /* Neutral hangat & kontras tinggi */
+  --background: #f4ede0;      /* rgb(244, 237, 224) — krem/gading lembut */
+  --foreground: #111827;      /* rgb(17, 24, 39) — abu-abu sangat gelap */
+  --canvas: #faf6ee;
+  --ink: #111827;
+  --ink-muted: #4b5563;
+  --ink-faint: #6b7280;
+  --muted: #4b5563;
+  --subtle: #9ca3af;
+  --line: #ddd0ba;            /* hairline krem hangat */
+  --line-strong: #111827;
+  --line-on-dark: rgba(244, 237, 224, 0.18);
+  --surface: #ece3d3;         /* krem sedikit lebih dalam */
+  --surface-2: #e3d7c3;
+  --surface-grey: #ebe2d2;
+  --surface-dark: #111827;    /* charcoal slate */
+  --on-dark: #f4ede0;
+  --on-dark-muted: rgba(244, 237, 224, 0.72);
+  --on-dark-faint: rgba(244, 237, 224, 0.38);
+
+  /* Aksen Modern Red untuk CTA & penanda utama di atas krem */
+  --accent: #dc2626;
+  --accent-hover: #b91c1c;
+  --accent-from: #ef4444;
+  --accent-to: #b91c1c;
+  --accent-ink: #b91c1c;      /* merah kontras tinggi di atas krem */
+  --accent-soft: rgba(220, 38, 38, 0.08);
+  --accent-gradient: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+  --hero-from: #ece3d3;
+  --hero-to: #e3d7c3;
+
+  /* Radius halus */
+  --radius-pill: 9999px;
+  --radius-card: 1.25rem;
+  --radius-sm: 0.75rem;
+  --radius-control: 0.625rem;
+
+  /* Motion — GPU-friendly, ringan dan responsif */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 280ms;
+
+  /* Bayangan lembut */
+  --shadow-hairline: 0 1px 2px rgba(17, 24, 39, 0.05), 0 1px 1px rgba(17, 24, 39, 0.03);
+  --shadow-soft: 0 12px 32px -12px rgba(17, 24, 39, 0.14);
+
+  color-scheme: light;
+}
+
+.dark {
+  --background: #111827;
+  --foreground: #f4ede0;
+  --canvas: #1a2232;
+  --ink: #f4ede0;
+  --ink-muted: rgba(244, 237, 224, 0.75);
+  --ink-faint: rgba(244, 237, 224, 0.45);
+  --muted: #9ca3af;
+  --subtle: #6b7280;
+  --line: #283244;
+  --line-strong: rgba(244, 237, 224, 0.6);
+  --line-on-dark: rgba(244, 237, 224, 0.16);
+  --surface: #1a2232;
+  --surface-2: #242e42;
+  --surface-grey: #18202e;
+  --surface-dark: #090d16;
+  --on-dark: #f4ede0;
+  --on-dark-muted: rgba(244, 237, 224, 0.68);
+  --on-dark-faint: rgba(244, 237, 224, 0.34);
+  --accent: #ef4444;
+  --accent-hover: #dc2626;
+  --accent-from: #f87171;
+  --accent-to: #dc2626;
+  --accent-ink: #f87171;
+  --accent-soft: rgba(239, 68, 68, 0.14);
+  --hero-from: #1a2232;
+  --hero-to: #111827;
+
+  color-scheme: dark;
+}
+
+/* ===================================================
+   BASE TYPOGRAPHY & RESET
+   =================================================== */
+html {
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--background);
+  color: var(--ink);
+  font-family: 'Onest', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* Tipografi sans-serif kuat & hierarkis */
+h1, h2, h3, h4 {
+  font-family: 'Onest', 'Inter', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+h1 { font-size: clamp(2.25rem, 5vw, 3rem); }      /* hingga 48px */
+h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); }
+h3 { font-size: clamp(1.25rem, 2.5vw, 1.5rem); }
+
+.editorial-serif {
+  font-family: 'Onest', 'Inter', system-ui, sans-serif;
+  font-weight: 700;
+}
+
+em { font-style: italic; }
+
+::selection {
+  background: var(--ink);
+  color: var(--background);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 200;
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-control);
+  background: var(--ink);
+  color: var(--background);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: top var(--dur) var(--ease-out);
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ===================================================
+   LAYOUT UTILITIES
+   =================================================== */
+.editorial-container {
+  width: 100%;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+@media (min-width: 1024px) {
+  .editorial-container { padding-inline: 3rem; }
+}
+
+.editorial-narrow {
+  width: 100%;
+  max-width: 56rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+@media (min-width: 1024px) {
+  .editorial-narrow { padding-inline: 3rem; }
+}
+
+/* Section dengan whitespace luas */
+.section {
+  padding-block: clamp(4rem, 9vw, 8rem);
+}
+.section-tight {
+  padding-block: clamp(3rem, 6vw, 5rem);
+}
+
+/* Eyebrow label */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: 'Onest', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--ink-muted);
+}
+.eyebrow::before {
+  content: '';
+  width: 2rem;
+  height: 1px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.eyebrow-dark { color: var(--on-dark-muted); }
+
+/* Hairline dividers */
+.rule-dashed { border-top: 1px dashed var(--line); }
+.rule-dashed-dark { border-top: 1px dashed var(--line-on-dark); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 0.4rem 0.8rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ===================================================
+   BUTTONS — hover 300ms ease-out
+   =================================================== */
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1.6rem;
+  font-family: 'Onest', sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border-radius: var(--radius-pill);
+  transition: background-color var(--dur) var(--ease-out),
+    color var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cta-btn:active { transform: scale(0.98); }
+
+.cta-solid-dark {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 8px 20px -6px rgba(220, 38, 38, 0.4);
+}
+.cta-solid-dark:hover {
+  background: var(--accent-hover);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -6px rgba(220, 38, 38, 0.48);
+}
+
+.cta-red {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 8px 20px -6px rgba(220, 38, 38, 0.38);
+}
+.cta-red:hover {
+  background: var(--accent-hover);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.cta-ghost-dark {
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  background: transparent;
+}
+.cta-ghost-dark:hover {
+  background: var(--ink);
+  color: var(--background);
+}
+
+.cta-solid-light {
+  background: var(--background);
+  color: var(--ink);
+}
+.cta-solid-light:hover {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.cta-ghost-light {
+  border: 1px solid var(--line-on-dark);
+  color: var(--on-dark);
+  background: transparent;
+}
+.cta-ghost-light:hover {
+  background: var(--on-dark);
+  color: var(--ink);
+}
+
+/* ===================================================
+   SCROLL REVEAL — fade-in halus (~450ms ease-out)
+   =================================================== */
+html.motion-ready [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 1.5rem, 0);
+  transition: opacity 0.45s var(--ease-out), transform 0.45s var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+html.motion-ready [data-reveal="line"] {
+  clip-path: inset(0 0 100% 0);
+  transform: translate3d(0, 0.75rem, 0);
+  transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out), clip-path 0.5s var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+html.motion-ready [data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  clip-path: inset(0);
+}
+
+.word-reveal {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.6rem);
+  transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out);
+  transition-delay: var(--word-delay, 0ms);
+}
+.is-visible .word-reveal, html:not(.motion-ready) .word-reveal {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-reveal], .word-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}
+
+/* ===================================================
+   STICKY HEADER & MODERN NAV
+   =================================================== */
+.editorial-header {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--background) 88%, transparent);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  transition: background-color var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out);
+}
+.editorial-header.is-scrolled {
+  border-bottom-color: var(--line);
+  box-shadow: var(--shadow-hairline);
+}
+
+.desktop-nav-modern {
+  display: none;
+}
+@media (min-width: 768px) {
+  .desktop-nav-modern {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .desktop-nav-modern .nav-secondary-link {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .desktop-nav-modern {
+    gap: 0.5rem;
+  }
+  .desktop-nav-modern .nav-secondary-link {
+    display: inline-flex;
+  }
+}
+
+/* ===================================================
+   MODERN BENTO BOX & DOWNLOAD HUB SECTIONS
+   =================================================== */
+.modern-bento-section {
+  position: relative;
+}
+.bento-card {
+  border-radius: 1.5rem;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  transition: transform var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out);
+  will-change: transform;
+}
+.dark .bento-card {
+  background: var(--surface);
+}
+.bento-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-soft);
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
+}
+
+.download-hub-section {
+  position: relative;
+}
+
+main#main {
+  min-height: 60vh;
+}
+
+/* ===================================================
+   FOOTER — minimalis putih kontras dengan krem
+   =================================================== */
+.site-footer {
+  background: #ffffff;
+  color: #111827;
+  border-top: 1px solid var(--line);
+  padding: 4rem 1.5rem 2.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.dark .site-footer {
+  background: var(--surface-dark);
+  color: var(--on-dark);
+}
+@media (min-width: 1024px) {
+  .site-footer { padding: 4.5rem 3rem 2.5rem; }
+}
+.site-footer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+@media (min-width: 640px) {
+  .site-footer-inner {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+.site-footer-copy {
+  font-size: 0.8125rem;
+  color: #4b5563;
+}
+.dark .site-footer-copy {
+  color: var(--on-dark-muted);
+}
+.site-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.site-footer-nav a {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #4b5563;
+  transition: color var(--dur) var(--ease-out);
+}
+.site-footer-nav a:hover { color: var(--accent); }
+.dark .site-footer-nav a { color: var(--on-dark-muted); }
+.dark .site-footer-nav a:hover { color: var(--on-dark); }
+.site-footer-wordmark {
+  font-family: 'Onest', sans-serif;
+  font-weight: 700;
+  font-size: clamp(3.5rem, 15vw, 15rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: rgba(17, 24, 39, 0.04);
+  text-align: center;
+  user-select: none;
+  pointer-events: none;
+  margin-top: 2.5rem;
+  overflow: hidden;
+}
+.dark .site-footer-wordmark {
+  color: rgba(244, 237, 224, 0.05);
+}
+
+/* ===================================================
+   AUTH & FORM UTILITY
+   =================================================== */
+.auth-page {
+  min-height: calc(100svh - 4rem);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 3rem 1.5rem 4rem;
+}
+.auth-card {
+  width: 100%;
+  max-width: 26rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Progress bar */
+.skuy-progress {
+  height: 0.4rem;
+  background: var(--surface-2);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+.skuy-progress-bar {
+  height: 100%;
+  background: var(--accent-ink);
+  border-radius: 9999px;
+  transition: width var(--dur) var(--ease-out);
+}
+
+/* ===================================================
+   LANDING PREVIEW SCALING
+   =================================================== */
+.landing-preview-stage {
+  container-type: inline-size;
+}
+.landing-cv-scale {
+  transform: scale(0.62);
+  transform-origin: top center;
+  width: 210mm;
+}
+.cv-preview-scale {
+  transform-origin: top center;
+}
+@media (max-width: 640px) {
+  .landing-cv-scale { transform: scale(0.42); }
+}
+
+/* ===================================================
+   ATURAN CETAK (PRINT) — HANYA DOKUMEN CV SAJA
+   =================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  /* Hilangkan seluruh elemen antarmuka website */
+  header,
+  footer,
+  nav,
+  aside,
+  dialog,
+  [role="dialog"],
+  .editorial-header,
+  .site-footer,
+  .site-footer-wordmark,
+  .skip-link,
+  #site-menu,
+  .cv-editor-topbar,
+  .cv-mobile-tabs,
+  .cv-editor-left-pane,
+  .cv-preview-controls,
+  .cv-photo-drag-hint,
+  .skuy-alert,
+  .InstallBanner,
+  .cv-modal,
+  button,
+  input,
+  textarea,
+  select {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 210mm !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  main#main,
+  main,
+  .editorial-container,
+  .editorial-narrow,
+  .mx-auto,
+  .max-w-7xl,
+  .grid {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  /* Pastikan kolom preview selalu tampil penuh saat cetak */
+  .cv-preview-column {
+    display: block !important;
+    position: static !important;
+    width: 210mm !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .cv-preview-wrap {
+    display: block !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+
+  .cv-preview-canvas {
+    display: block !important;
+    width: 210mm !important;
+    height: auto !important;
+    box-shadow: none !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    position: static !important;
+    background: #ffffff !important;
+    border: none !important;
+    transform: none !important;
+  }
+
+  .cv-print-area {
+    display: block !important;
+    position: static !important;
+    transform: none !important;
+    width: 210mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    border: none !important;
+  }
+
+  .cv {
+    width: 210mm !important;
+    min-height: 0 !important;
+    margin: 0 auto !important;
+    padding: var(--t-m, 20mm) !important;
+    box-shadow: none !important;
+    border: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    background: #ffffff !important;
+  }
+}

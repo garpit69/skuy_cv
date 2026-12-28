@@ -1,0 +1,114 @@
+# Infrastruktur produksi Skuy_CV.
+# Dev lokal tanpa Docker: lihat README root.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: skuycv
+      POSTGRES_USER: skuycv
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skuycv -d skuycv"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+  api:
+    build:
+      context: ..
+      dockerfile: infra/api.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://skuycv:${DB_PASSWORD:?set DB_PASSWORD}@postgres:5432/skuycv
+      REDIS_URL: redis://redis:6379
+      WEB_ORIGIN: https://skuycv.id
+      WEB_URL: https://skuycv.id
+      COOKIE_SECURE: "true"
+      CORS_ORIGINS: https://www.skuycv.id
+      STORAGE_DIR: /data/storage
+      # WAJIB diisi via secrets/env saat deploy (lihat .env.example apps/api):
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET}
+      AUTH_PEPPER: ${AUTH_PEPPER:?set AUTH_PEPPER}
+      DATA_KEYS: ${DATA_KEYS:?set DATA_KEYS}
+      RESEND_API_KEY: ${RESEND_API_KEY:?set RESEND_API_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      # Deep link aplikasi mobile
+      APP_LINK_PREFIX: ${APP_LINK_PREFIX:-}
+    volumes:
+      - storage:/data/storage
+    networks:
+      - internal
+      - edge
+
+  web:
+    build:
+      context: ..
+      dockerfile: infra/web.Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://skuycv.id}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: https://api.skuycv.id/api/v1
+      NEXT_PUBLIC_WS_URL: https://api.skuycv.id
+    depends_on:
+      - api
+    networks:
+      - edge
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    networks:
+      - edge
+
+volumes:
+  pgdata:
+  redisdata:
+  storage:
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+
+networks:
+  internal:
+  edge:

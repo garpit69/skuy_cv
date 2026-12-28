@@ -1,0 +1,29 @@
+{
+  "name": "skuy-cv",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Skuy_CV - Platform pembuatan CV modern untuk pencari kerja Indonesia",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n shared,templates,api,web \"npm:dev -w packages/shared\" \"npm:dev -w packages/templates\" \"npm:dev -w apps/api\" \"npm:dev -w apps/web\"",
+    "dev:api": "npm run dev -w apps/api",
+    "dev:web": "npm run dev -w apps/web",
+    "build": "npm run build --workspaces --if-present",
+    "start": "npm run start -w apps/api",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "db:push": "npm run db:push -w apps/api",
+    "db:push:pg": "npm run db:push:pg -w apps/api",
+    "db:studio": "npm run db:studio -w apps/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

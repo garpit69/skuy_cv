@@ -1,0 +1,184 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Skema dev (SQLite). Untuk produksi gunakan schema.postgres.prisma
+// (identik, kecuali provider). Jaga keduanya tetap sinkron.
+
+model User {
+  id              String    @id @default(uuid())
+  email           String    @unique
+  username        String?   @unique
+  passwordHash    String?
+  name            String
+  role            String    @default("USER")
+  status          String    @default("ACTIVE")
+  emailVerifiedAt DateTime?
+  phoneEnc        String?
+  twoFactorEnabled Boolean  @default(false)
+  totpSecretEnc   String?
+  failedLogins    Int       @default(0)
+  lockedUntil     DateTime?
+  deleteAfter     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sessions     Session[]
+  cvs          Cv[]
+  otpCodes     OtpCode[]
+  backupCodes  BackupCode[]
+  loginEvents  LoginEvent[]
+  auditLogs    AuditLog[]
+  photos       Photo[]
+  applications Application[]
+}
+
+model Session {
+  id               String    @id @default(uuid())
+  userId           String
+  refreshTokenHash String    @unique
+  deviceInfo       String?
+  ipHash           String?
+  userAgent        String?
+  lastSeenAt       DateTime  @default(now())
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  revokedReason    String?
+  createdAt        DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Cv {
+  id                String    @id @default(uuid())
+  userId            String
+  title             String    @default("CV Saya")
+  data              Json
+  theme             Json
+  sectionOrder      Json
+  hidden            Json      @default("[]")
+  revision          Int       @default(0)
+  archived          Boolean   @default(false)
+  publicSlug        String?   @unique
+  publicEnabled     Boolean   @default(false)
+  publicPasswordHash String?
+  publicExpiresAt   DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versions     CvVersion[]
+  applications Application[]
+
+  @@index([userId])
+}
+
+model CvVersion {
+  id           String   @id @default(uuid())
+  cvId         String
+  revision     Int
+  data         Json
+  theme        Json
+  sectionOrder Json
+  hidden       Json     @default("[]")
+  createdAt    DateTime @default(now())
+
+  cv Cv @relation(fields: [cvId], references: [id], onDelete: Cascade)
+
+  @@index([cvId])
+}
+
+model OtpCode {
+  id         String    @id @default(uuid())
+  userId     String
+  channel     String
+  purpose    String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+}
+
+model BackupCode {
+  id       String    @id @default(uuid())
+  userId   String
+  codeHash String    @unique
+  usedAt   DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model LoginEvent {
+  id        String   @id @default(uuid())
+  userId    String
+  ip        String?
+  userAgent String?
+  success   Boolean
+  reason    String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String
+  ip        String?
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([action, createdAt])
+}
+
+model Photo {
+  id        String   @id @default(uuid())
+  userId    String
+  path      String
+  size      Int
+  mime      String   @default("image/jpeg")
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Application {
+  id        String   @id @default(uuid())
+  userId    String
+  cvId      String?
+  position  String
+  company   String
+  url       String   @default("")
+  status    String    @default("saved")
+  deadline  DateTime?
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cv   Cv?  @relation(fields: [cvId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status])
+}

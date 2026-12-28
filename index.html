@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kai Nomura — Light, written in code.</title>
+
+<link rel="preconnect" href="https://api.fontshare.com" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet" />
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  img { display: block; max-width: 100%; }
+  body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; background: none; border: none; cursor: pointer; color: inherit; }
+
+  html { font-size: 16px; }
+  @media (max-width: 1920px) { html { font-size: 0.833333vw; } }
+  @media (max-width: 1440px) { html { font-size: 1.111111vw; } }
+  @media (max-width: 1024px) { html { font-size: 1.5625vw; } }
+  @media (max-width: 640px)  { html { font-size: 4.444444vw; } }
+
+  :root {
+    --canvas:#ffffff; --surface-grey:#f3f3f3; --surface-dark:#191917; --ink:#191917;
+    --ink-muted:rgba(25,25,23,0.6); --ink-faint:rgba(25,25,23,0.3);
+    --on-dark:#ffffff; --on-dark-muted:rgba(255,255,255,0.6); --on-dark-faint:rgba(255,255,255,0.3);
+    --line:rgba(25,25,23,0.2); --line-strong:rgba(25,25,23,0.4); --line-on-dark:rgba(255,255,255,0.2);
+  }
+  body { background:var(--canvas); color:var(--ink); font-family:"Satoshi",sans-serif; }
+
+  h1,h2,h3 { font-family:"Playfair Display",serif; font-weight:400; text-transform:none; letter-spacing:-0.01em; line-height:1.12; }
+  ::selection { background:#191917; color:#ffffff; }
+
+  .text-xs{font-size:.75rem}.text-sm{font-size:.875rem}.text-base{font-size:1rem}
+  .text-lg{font-size:1.125rem}.text-xl{font-size:1.25rem}.text-2xl{font-size:1.5rem}
+  .text-3xl{font-size:1.875rem}.text-4xl{font-size:2.25rem}.text-5xl{font-size:3rem}
+  .text-6xl{font-size:3.75rem}.text-7xl{font-size:4.5rem}.text-8xl{font-size:6rem}
+  .gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}
+  .gap-8{gap:2rem}.gap-10{gap:2.5rem}.gap-12{gap:3rem}.gap-16{gap:4rem}
+  .py-24{padding-top:6rem;padding-bottom:6rem}.py-28{padding-top:7rem;padding-bottom:7rem}
+  .py-32{padding-top:8rem;padding-bottom:8rem}.py-40{padding-top:10rem;padding-bottom:10rem}
+  .px-6{padding-left:1.5rem;padding-right:1.5rem}.px-12{padding-left:3rem;padding-right:3rem}
+
+  .container{width:100%;max-width:120rem;margin-inline:auto}
+  .px-mobile{padding-left:1.5rem;padding-right:1.5rem}
+  .px-lg{padding-left:3rem;padding-right:3rem}
+  .grid-12{display:grid;gap:2rem;grid-template-columns:repeat(12,minmax(0,1fr))}
+  .grid-1{display:grid;gap:4rem;grid-template-columns:repeat(1,minmax(0,1fr))}
+  .grid-3-sm{display:grid;gap:3rem;grid-template-columns:repeat(1,minmax(0,1fr))}
+  .grid-2-sm{display:grid;gap:2.5rem;grid-template-columns:repeat(1,minmax(0,1fr))}
+  .col-span-6{grid-column:span 6}.col-span-5{grid-column:span 5}.col-span-7{grid-column:span 7}
+  .col-span-4{grid-column:span 4}.col-span-8{grid-column:span 8}.col-span-3{grid-column:span 3}
+  .col-span-2{grid-column:span 2}.col-start-1{grid-column-start:1}.col-start-6{grid-column-start:6}
+  .col-start-7{grid-column-start:7}.col-start-8{grid-column-start:8}
+  .flex{display:flex}.flex-col{flex-direction:column}.items-center{align-items:center}
+  .editorial-header{position:fixed;inset-inline:0;top:0;z-index:50;color:#fff;mix-blend-mode:difference}
+  .editorial-header-grid{padding:1.25rem 1.5rem;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+  @media (min-width:1024px){.editorial-header-grid{padding:1.25rem 3rem;grid-template-columns:1fr 1fr 1fr}}
+  .editorial-header-meta{display:flex;flex-direction:column;gap:.25rem}
+  .editorial-header-meta p:nth-child(1){font-size:.875rem;letter-spacing:-.02em}
+  .editorial-header-meta p:nth-child(2){font-size:.75rem;text-transform:uppercase;letter-spacing:.16em;color:rgba(255,255,255,.7)}
+  .editorial-brand{justify-self:start}
+  @media (min-width:1024px){.editorial-brand{justify-self:center}}
+  .editorial-header-hidden-lg{display:block}
+  @media (min-width:1024px){.editorial-header-hidden-lg{display:none}}
+  .diamond-mark{width:.625rem;height:.625rem;border:1px solid currentColor;transform:rotate(45deg)}
+  .logo-row{display:flex;align-items:center;gap:.75rem;font-family:"Playfair Display",serif;font-style:italic;text-transform:lowercase;font-size:1.125rem;letter-spacing:.04em}
+  .editorial-header-right{justify-self:end;display:flex;align-items:center;gap:2rem}
+  .editorial-header-nav{display:flex;gap:2rem}
+  .editorial-header-nav a{font-size:.875rem;text-transform:uppercase;letter-spacing:.14em;position:relative;display:flex;align-items:center;gap:.5rem}
+  .editorial-header-nav a::before{content:"";width:1px;height:1px;background:#fff;border-radius:50%;opacity:0;transition:opacity .2s ease}
+  .editorial-header-nav a:hover::before{opacity:1}
+  .menu-button{display:flex;align-items:center;gap:.5rem;font-size:.875rem;text-transform:uppercase;letter-spacing:.16em}
+  .menu-button .menu-word{display:none}
+  @media (min-width:640px){.menu-button .menu-word{display:block}}
+  .hamburger{display:flex;flex-direction:column;gap:.375rem}
+  .hamburger-bar{width:1.5rem;height:1px;background:#fff}
+
+  .eyebrow{display:inline-flex;align-items:center;gap:.75rem}
+  .eyebrow-line{width:2rem;height:1px}
+  .eyebrow-light .eyebrow-line{background:var(--ink-muted)}
+  .eyebrow-dark .eyebrow-line{background:var(--on-dark-muted)}
+  .eyebrow-light .eyebrow-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.2em;color:var(--ink-muted)}
+  .eyebrow-dark .eyebrow-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.2em;color:var(--on-dark-muted)}
+
+  .accent{font-family:"Playfair Display",serif;font-style:italic;font-weight:400}
+
+  .cta-button{display:inline-flex;align-items:center;gap:.75rem;padding:1rem 2rem;font-size:.875rem;text-transform:uppercase;letter-spacing:.14em;font-family:"Satoshi",sans-serif}
+  .cta-button .arrow{display:inline-block;transform:translateX(0);transition:transform .4s cubic-bezier(.16,1,.3,1)}
+  .cta-button:hover .arrow{transform:translateX(.4rem)}
+  .cta-light-solid{background:#191917;color:#fff}.cta-light-solid:hover{opacity:.9}
+  .cta-light-ghost{border:1px dashed var(--line);color:#191917}.cta-light-ghost:hover{background:#191917;color:#fff}
+  .cta-dark-solid{background:#fff;color:#191917}.cta-dark-solid:hover{opacity:.9}
+  .cta-dark-ghost{border:1px dashed var(--line-on-dark);color:#fff}.cta-dark-ghost:hover{background:#fff;color:#191917}
+
+  .section-heading{margin-bottom:4rem}
+  .section-heading .eyebrow{margin-bottom:1.5rem}
+  .section-heading h2{max-width:18ch;font-size:2.25rem;line-height:1.12}
+  @media (min-width:640px){.section-heading h2{font-size:3rem}}
+  @media (min-width:1024px){.section-heading h2{font-size:4.5rem}}
+  .section-heading-light h2{color:var(--ink)}
+  .section-heading-dark h2{color:var(--on-dark)}
+
+  .plate{position:relative;overflow:hidden;width:100%}
+  .plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+  .plate-3by2{aspect-ratio:3/2}.plate-3by4{aspect-ratio:3/4}
+
+  html{scroll-behavior:smooth}
+  [data-reveal]{opacity:0;transform:translate3d(0,2.5rem,0);transition:opacity .72s cubic-bezier(.16,1,.3,1),transform .72s cubic-bezier(.16,1,.3,1);transition-delay:var(--reveal-delay,0ms)}
+  [data-reveal="plate"]{transform:translate3d(0,3.5rem,0) scale(1.04);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1);transition-delay:var(--reveal-delay,0ms)}
+  [data-reveal="line"]{clip-path:inset(0 0 100% 0);transform:translate3d(0,1rem,0);transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1),clip-path 1s cubic-bezier(.16,1,.3,1);transition-delay:var(--reveal-delay,0ms)}
+  [data-reveal].is-visible{opacity:1;transform:translate3d(0,0,0) scale(1);clip-path:inset(0)}
+  .hero{position:relative;min-height:100svh;padding:8rem 1.5rem 4rem}
+  @media (min-width:1024px){.hero{padding:10rem 3rem 4rem}}
+  .hero-grid{display:grid;gap:3rem;align-items:center}
+  @media (min-width:1024px){.hero-grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:2rem}}
+  .hero-copy{grid-column:span 1;max-width:100%}
+  @media (min-width:1024px){.hero-copy{grid-column:span 6;max-width:88rem}}
+  .hero-media{grid-column:span 1}
+  @media (min-width:1024px){.hero-media{grid-column:7 / span 6}}
+  .hero-h1{max-width:14ch;font-size:3.75rem;line-height:1.04}
+  @media (min-width:640px){.hero-h1{font-size:4.5rem}}
+  @media (min-width:1024px){.hero-h1{font-size:6rem}}
+  .hero-lead{max-width:46ch;font-size:1.125rem;line-height:1.625;color:var(--ink-muted);margin-top:2.5rem}
+  .hero-cta-row{margin-top:2.5rem;display:flex;flex-wrap:wrap;gap:1rem}
+  .hero-facts{margin-top:3rem;border-top:1px solid var(--line);padding-top:2rem}
+  @media (max-width:1023px){.hero-facts{display:none}}
+  .hero-facts dl{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+  .hero-facts dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.18em;color:var(--ink-faint)}
+  .hero-facts dd{font-size:.875rem;color:var(--ink);margin-top:.25rem}
+  .hero-scroll-cue{margin-top:3rem;display:flex;gap:.75rem;align-items:center;font-size:.6rem;text-transform:uppercase;letter-spacing:.3em;color:var(--ink-faint)}
+  @media (min-width:1024px){.hero-scroll-cue{display:none}}
+  .scroll-cue-line{width:1px;height:2.5rem;background:var(--line-strong)}
+
+  .statement{border-top:1px dashed var(--line);background:#fff;padding:7rem 1.5rem}
+  @media (min-width:1024px){.statement{padding:10rem 3rem}}
+  .statement-inner{max-width:80rem;margin-inline:auto;padding-left:1.5rem;padding-right:1.5rem}
+  @media (min-width:1024px){.statement-inner{padding-left:3rem;padding-right:3rem}}
+  .statement-eyebrow{margin-bottom:3rem}
+  .statement-passage{font-family:"Playfair Display",serif;font-size:1.875rem;line-height:1.3;color:var(--ink)}
+  @media (min-width:640px){.statement-passage{font-size:2.25rem}}
+  @media (min-width:1024px){.statement-passage{font-size:3rem;line-height:1.25}}
+  .statement-signature{margin-top:3rem;font-family:"Playfair Display",serif;font-style:italic;font-size:1.25rem;color:var(--ink-muted)}
+
+  .featured-works{border-top:1px dashed var(--line);background:#fff;padding:6rem 1.5rem;scroll-margin-top:6rem}
+  @media (min-width:1024px){.featured-works{padding:8rem 3rem}}
+  .featured-inner{max-width:120rem;margin-inline:auto;padding-left:1.5rem;padding-right:1.5rem}
+  @media (min-width:1024px){.featured-inner{padding-left:3rem;padding-right:3rem}}
+  .works-grid{margin-top:4rem;display:grid;gap:4rem;grid-template-columns:repeat(1,minmax(0,1fr))}
+  @media (min-width:1024px){.works-grid{margin-top:6rem;gap-y:0;gap-x:2rem;grid-template-columns:repeat(12,minmax(0,1fr))}}
+  .work-item{grid-column:span 7;grid-column-start:1}
+  @media (min-width:1024px){
+    .work-item:nth-child(even){grid-column-start:1;margin-top:0}
+    .work-item:nth-child(odd){grid-column-start:6;margin-top:6rem}
+  }
+  .work-figure{margin:0}
+  .work-caption{border-top:1px dashed var(--line);margin-top:1.5rem;padding-top:1.25rem;display:flex;justify-content:space-between;align-items:baseline;gap:1.5rem}
+  .work-caption-left h3{font-size:1.25rem;font-weight:500;color:var(--ink)}
+  .work-caption-left p{font-size:.875rem;color:var(--ink-muted);margin-top:.25rem}
+  .work-caption-year{font-family:"Playfair Display",serif;font-size:1rem;color:var(--ink)}
+
+  .pinned-cta{border-top:1px dashed var(--line);background:#191917;color:#fff;min-height:100svh;display:flex;align-items:center;padding:6rem 1.5rem}
+  @media (min-width:1024px){.pinned-cta{padding-left:3rem;padding-right:3rem}}
+  .pinned-inner{max-width:120rem;width:100%;margin-inline:auto;padding-left:1.5rem;padding-right:1.5rem;display:grid;gap:3rem;align-items:center;grid-template-columns:repeat(1,minmax(0,1fr))}
+  @media (min-width:1024px){.pinned-inner{padding-left:3rem;padding-right:3rem;gap:2rem;grid-template-columns:repeat(12,minmax(0,1fr))}}
+  .pinned-copy{grid-column:span 1;max-width:34rem}
+  @media (min-width:1024px){.pinned-copy{grid-column:span 6}}
+  .pinned-media{grid-column:span 1}
+  @media (min-width:1024px){.pinned-media{grid-column:8 / span 5}}
+  .pinned-eyebrow{margin-bottom:1.5rem}
+  .pinned-h2{font-size:2.25rem;color:var(--on-dark);line-height:1.12}
+  @media (min-width:640px){.pinned-h2{font-size:3rem}}
+  @media (min-width:1024px){.pinned-h2{font-size:3.75rem}}
+  .pinned-body{margin-top:2rem;font-size:1.125rem;line-height:1.7;color:var(--on-dark-muted);max-width:34rem}
+  .pinned-cta-btn{margin-top:2.5rem}
+  .pinned-cta-2{justify-content:center;text-align:center;scroll-margin-top:6rem}
+  .pinned-cta-2 .pinned-inner{justify-items:center;text-align:center}
+  .pinned-cta-2 .pinned-copy{max-width:40rem;margin-inline:auto}
+  .pinned-cta-2 .pinned-media{display:none}
+
+  .principles{border-top:1px dashed var(--line);background:#f3f3f3;padding:6rem 1.5rem}
+  @media (min-width:1024px){.principles{padding:8rem 3rem}}
+  .principles-inner{max-width:120rem;margin-inline:auto;padding-left:1.5rem;padding-right:1.5rem}
+  @media (min-width:1024px){.principles-inner{padding-left:3rem;padding-right:3rem}}
+  .principles-grid{margin-top:4rem;display:grid;gap:3rem 2.5rem;grid-template-columns:repeat(1,minmax(0,1fr))}
+  @media (min-width:640px){.principles-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .about{border-top:1px dashed var(--line);background:#fff;padding:6rem 1.5rem;scroll-margin-top:6rem}
+  @media (min-width:1024px){.about{padding:8rem 3rem}}
+  .about-inner{max-width:120rem;margin-inline:auto;padding-left:1.5rem;padding-right:1.5rem}
+  @media (min-width:1024px){.about-inner{padding-left:3rem;padding-right:3rem}}
+  .about-top{display:grid;gap:3rem;grid-template-columns:repeat(1,minmax(0,1fr))}
+  @media (min-width:1024px){.about-top{gap:2rem;grid-template-columns:repeat(12,minmax(0,1fr))}}
+  .about-left{grid-column:span 1}.about-right{grid-column:span 1}
+  @media (min-width:1024px){.about-left{grid-column:span 7}.about-right{grid-column:span 5}}
+  .about-eyebrow{margin-bottom:2rem}
+  .about-h2{max-width:20ch;font-size:2.25rem;line-height:1.1;color:var(--ink)}
+  @media (min-width:640px){.about-h2{font-size:3rem}}
+  @media (min-width:1024px){.about-h2{font-size:3.75rem}}
+  .about-para{max-width:52ch;font-size:1rem;line-height:1.7;color:var(--ink-muted);margin-bottom:1.5rem}
+  .about-photos{margin-top:4rem;display:grid;gap:1.5rem;grid-template-columns:repeat(1,minmax(0,1fr))}
+  @media (min-width:640px){.about-photos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .photo-cell{overflow:hidden;position:relative}
+  .photo-cell img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .7s cubic-bezier(.16,1,.3,1)}
+  .photo-cell:hover img{transform:scale(1.06)}
+  @media (max-width:768px){.photo-cell:hover img{transform:none}}
+  .photo-cell-3by2{aspect-ratio:3/2}
+  .facts-ledger{margin-top:4rem;border-top:1px dashed var(--line);padding-top:2.5rem;display:grid;gap:2rem 1.5rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media (min-width:640px){.facts-ledger{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .facts-ledger dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.18em;color:var(--ink-faint)}
+  .facts-ledger dd{margin-top:.5rem;font-size:1rem;color:var(--ink)}
+  .process{border-top:1px dashed var(--line);background:#fff;padding:6rem 1.5rem;scroll-margin-top:6rem}
+  @media (min-width:1024px){.process{padding:8rem 3rem}}
+  .process-inner{max-width:120rem;margin-inline:auto;padding-left:1.5rem;padding-right:1.5rem;display:grid;gap:3rem;grid-template-columns:repeat(1,minmax(0,1fr))}
+  @media (min-width:1024px){.process-inner{padding-left:3rem;padding-right:3rem;gap:2rem;grid-template-columns:repeat(12,minmax(0,1fr))}}
+  .process-left{grid-column:span 1}.process-right{grid-column:span 1}
+  @media (min-width:1024px){.process-left{grid-column:span 5}.process-right{grid-column:span 7}}
+  .process-sticky{position:sticky;top:8rem}
+  @media (max-width:1023px){.process-sticky{position:static}}
+  .process-steps{display:flex;flex-direction:column;gap:0}
+  .process-step{border-top:1px dashed var(--line);padding-block:2.5rem;display:flex;flex-direction:column;gap:1rem}
+  @media (min-width:640px){.process-step{padding-block:3rem;flex-direction:row;gap:3rem}}
+  .step-index{font-family:"Playfair Display",serif;font-size:4.5rem;line-height:1;color:var(--ink-faint)}
+  @media (min-width:640px){.step-index{font-size:6rem}}
+  .step-content{padding-top:0}
+  @media (min-width:640px){.step-content{padding-top:.75rem}}
+  .step-content h3{font-size:1.5rem;font-weight:500;color:var(--ink)}
+  @media (min-width:1024px){.step-content h3{font-size:1.875rem}}
+  .step-content p{margin-top:1rem;max-width:48ch;font-size:1.125rem;line-height:1.7;color:var(--ink-muted)}
+
+  .acquire{border-top:1px dashed var(--line);background:#fff;padding:6rem 1.5rem;scroll-margin-top:6rem}
+  @media (min-width:1024px){.acquire{padding:8rem 3rem}}
+  .acquire-inner{max-width:120rem;margin-inline:auto;padding-left:1.5rem;padding-right:1.5rem}
+  @media (min-width:1024px){.acquire-inner{padding-left:3rem;padding-right:3rem}}
+  .acquire-header{display:flex;flex-direction:column;gap:2.5rem}
+  @media (min-width:1024px){.acquire-header{flex-direction:row;align-items:end;justify-content:space-between}}
+  .acquire-lead{max-width:42ch;font-size:1rem;line-height:1.7;color:var(--ink-muted)}
+  .acquire-grid{margin-top:4rem;display:grid;gap:3.5rem 2.5rem;grid-template-columns:repeat(1,minmax(0,1fr))}
+  @media (min-width:640px){.acquire-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .acquire-card{position:relative;display:flex;flex-direction:column}
+  .acquire-card a{display:block;text-decoration:none;color:inherit}
+  .acquire-card-img{overflow:hidden;position:relative}
+  .acquire-card-img img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .6s cubic-bezier(.16,1,.3,1)}
+  .acquire-card:hover .acquire-card-img img{transform:translateY(-.75rem)}
+  @media (max-width:768px){.acquire-card:hover .acquire-card-img img{transform:none}}
+  .acquire-card-info{border-top:1px dashed var(--line);margin-top:1.5rem;padding-top:1.25rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1.5rem}
+  .acquire-card-info-left h3{font-size:1.25rem;font-weight:500;color:var(--ink)}
+  .acquire-card-info-left p:nth-child(2){font-size:.875rem;color:var(--ink-muted);margin-top:.5rem}
+  .acquire-card-info-left p:nth-child(3){font-size:.75rem;text-transform:uppercase;letter-spacing:.16em;color:var(--ink-faint);margin-top:.25rem}
+  .acquire-card-info-right{font-family:"Playfair Display",serif;font-size:1.25rem;color:var(--ink);white-space:nowrap}
+  .testimonials{border-top:1px dashed var(--line);background:#fff;padding:6rem 1.5rem}
+  @media (min-width:1024px){.testimonials{padding:8rem 3rem}}
+  .testimonials-inner{max-width:120rem;margin-inline:auto;padding-left:1.5rem;padding-right:1.5rem}
+  @media (min-width:1024px){.testimonials-inner{padding-left:3rem;padding-right:3rem}}
+  .testimonials-grid{margin-top:4rem;display:grid;gap:2.5rem;grid-template-columns:repeat(1,minmax(0,1fr))}
+  @media (min-width:768px){.testimonials-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .testimonial-card{border-top:1px dashed var(--line);padding-top:2rem;display:flex;flex-direction:column;justify-content:space-between;height:100%}
+  .testimonial-card blockquote{font-family:"Playfair Display",serif;font-size:1.25rem;line-height:1.7;color:var(--ink);quotes:"\201C""\201D""\2018""\2019"}
+  @media (min-width:1024px){.testimonial-card blockquote{font-size:1.5rem}}
+  .testimonial-card blockquote::before{content:open-quote}
+  .testimonial-card blockquote::after{content:close-quote}
+  .testimonial-card figcaption{margin-top:2.5rem}
+  .testimonial-card figcaption p:nth-child(1){font-size:1rem;color:var(--ink)}
+  .testimonial-card figcaption p:nth-child(2){font-size:.875rem;color:var(--ink-muted);margin-top:.25rem}
+
+  .exhibitions{border-top:1px dashed var(--line);background:#f3f3f3;padding:6rem 1.5rem}
+  @media (min-width:1024px){.exhibitions{padding:8rem 3rem}}
+  .exhibitions-inner{max-width:120rem;margin-inline:auto;padding-left:1.5rem;padding-right:1.5rem}
+  @media (min-width:1024px){.exhibitions-inner{padding-left:3rem;padding-right:3rem}}
+  .exhibitions-list{margin-top:0;display:grid;gap:1.5rem;grid-template-columns:repeat(1,minmax(0,1fr))}
+  @media (min-width:640px){.exhibitions-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (min-width:1024px){.exhibitions-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .exhibitions-list li{border-top:1px dashed var(--line);padding-block:1.5rem;display:flex;align-items:baseline;gap:1.25rem}
+  .exhibitions-index{font-family:"Playfair Display",serif;font-size:.875rem;color:var(--ink-muted)}
+  .exhibitions-venue{font-family:"Playfair Display",serif;font-size:1.25rem;color:var(--ink)}
+  .faq{border-top:1px dashed var(--line);background:#fff;padding:6rem 1.5rem}
+  @media (min-width:1024px){.faq{padding:8rem 3rem}}
+  .faq-inner{max-width:120rem;margin-inline:auto;padding-left:1.5rem;padding-right:1.5rem;display:grid;gap:3rem;grid-template-columns:repeat(1,minmax(0,1fr))}
+  @media (min-width:1024px){.faq-inner{padding-left:3rem;padding-right:3rem;gap:2rem;grid-template-columns:repeat(12,minmax(0,1fr))}}
+  .faq-left{grid-column:span 1}.faq-right{grid-column:span 1}
+  @media (min-width:1024px){.faq-left{grid-column:span 4}.faq-right{grid-column:span 8}}
+  .faq-accordion{display:flex;flex-direction:column;gap:0}
+  .faq-row{border-top:1px dashed var(--line)}
+  .faq-header{padding-block:2rem;display:flex;justify-content:space-between;align-items:center;gap:2rem;text-align:left;cursor:pointer;width:100%}
+  .faq-header h3{font-size:1.25rem;font-weight:500;color:var(--ink)}
+  @media (min-width:1024px){.faq-header h3{font-size:1.5rem}}
+  .faq-plus{font-size:1.5rem;color:var(--ink);transform:rotate(0deg);transition:transform .45s cubic-bezier(.16,1,.3,1)}
+  .faq-row.open .faq-plus{transform:rotate(45deg)}
+  .faq-panel{overflow:hidden;max-height:0;opacity:0;transition:max-height .55s cubic-bezier(.16,1,.3,1),opacity .55s cubic-bezier(.16,1,.3,1)}
+  .faq-row.open .faq-panel{max-height:1000px;opacity:1;padding-bottom:2.5rem}
+  .faq-panel p{max-width:60ch;font-size:1.125rem;line-height:1.7;color:var(--ink-muted)}
+  .footer{background:#191917;color:#fff;padding:6rem 1.5rem 3rem}
+  @media (min-width:1024px){.footer{padding-left:3rem;padding-right:3rem}}
+  .footer-inner{max-width:120rem;margin-inline:auto;padding-left:1.5rem;padding-right:1.5rem}
+  @media (min-width:1024px){.footer-inner{padding-left:3rem;padding-right:3rem}}
+  .footer-top{display:grid;gap:4rem;grid-template-columns:repeat(1,minmax(0,1fr))}
+  @media (min-width:1024px){.footer-top{gap:3rem;grid-template-columns:repeat(12,minmax(0,1fr))}}
+  .footer-brand{grid-column:span 1}.footer-explore{grid-column:span 1}.footer-studio{grid-column:span 1}.footer-follow{grid-column:span 1}
+  @media (min-width:1024px){.footer-brand{grid-column:span 5}.footer-explore{grid-column:span 2}.footer-studio{grid-column:span 2}.footer-follow{grid-column:span 3}}
+  .footer-logo{font-family:"Playfair Display",serif;font-style:italic;text-transform:lowercase;font-size:1.125rem;letter-spacing:.04em;display:flex;align-items:center;gap:.75rem}
+  .footer-tagline{margin-top:1.5rem;font-family:"Playfair Display",serif;font-style:italic;max-width:28ch;font-size:1.5rem;color:rgba(255,255,255,.6)}
+  .footer-mail{margin-top:2rem;font-size:.875rem;text-transform:uppercase;letter-spacing:.16em;color:#fff}
+  .footer-mail:hover{color:rgba(255,255,255,.6)}
+  .footer-col-title{font-size:.75rem;text-transform:uppercase;letter-spacing:.18em;color:rgba(255,255,255,.3);margin-bottom:0}
+  .footer-col-list{margin-top:1.5rem;list-style:none;display:flex;flex-direction:column;gap:.75rem}
+  .footer-col-list a{font-size:1rem;color:rgba(255,255,255,.6)}
+  .footer-col-list a:hover{color:#fff}
+  .footer-social{margin-top:1.5rem;list-style:none;display:flex;gap:1rem;flex-wrap:wrap}
+  .footer-social a{font-size:.875rem;text-transform:uppercase;letter-spacing:.16em;color:rgba(255,255,255,.6)}
+  .footer-social a:hover{color:#fff}
+  .footer-wordmark{margin-top:6rem;text-align:center;overflow:hidden;font-size:18vw;font-weight:900;text-transform:uppercase;line-height:.8;letter-spacing:-.04em;color:rgba(255,255,255,.1);font-family:"Satoshi",sans-serif}
+  @media (max-width:640px){.footer-wordmark{font-size:60vw}}
+  .footer-legal{margin-top:3rem;border-top:1px dashed var(--line-on-dark);padding-top:2rem;display:flex;flex-direction:column;gap:1rem}
+  @media (min-width:640px){.footer-legal{flex-direction:row;justify-content:space-between;align-items:center;gap:1.5rem}}
+  .footer-copy{font-size:.875rem;color:rgba(255,255,255,.3)}
+  .footer-legal-links{display:flex;gap:1.5rem;list-style:none}
+  .footer-legal-links a{font-size:.875rem;color:rgba(255,255,255,.3)}
+  .footer-legal-links a:hover{color:rgba(255,255,255,.6)}
+  .modal-menu{position:fixed;inset:0;z-index:60;color:#fff;opacity:0;pointer-events:none;transition:opacity .3s ease}
+  .modal-menu.is-open{opacity:1;pointer-events:auto}
+  .modal-menu-panel{position:absolute;inset:0;background:#191917;transform-origin:top;transform:scaleY(0);transition:transform .6s cubic-bezier(.16,1,.3,1)}
+  .modal-menu.is-open .modal-menu-panel{transform:scaleY(1)}
+  .modal-content{position:relative;height:100%;display:flex;flex-direction:column;padding:1.5rem 1.5rem 2.5rem}
+  @media (min-width:1024px){.modal-content{padding:1.5rem 3rem 2.5rem}}
+  .modal-top{display:flex;justify-content:space-between;align-items:center}
+  .modal-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.28em;color:rgba(255,255,255,.3)}
+  .modal-close{font-size:.75rem;text-transform:uppercase;letter-spacing:.18em;color:#fff}
+  .modal-close:hover{color:rgba(255,255,255,.6)}
+  .modal-nav{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.5rem}
+  .modal-link{display:flex;align-items:baseline;gap:1.25rem;font-size:4.5rem;font-family:"Playfair Display",serif;color:#fff;opacity:0;transform:translateY(1.5rem);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1),font-style .3s ease;transition-delay:var(--modal-link-delay,0ms)}
+  .modal-menu.is-open .modal-link{opacity:1;transform:translateY(0)}
+  .modal-link:hover{font-style:italic}
+  .modal-link-index{width:2rem;font-size:.875rem;color:rgba(255,255,255,.6)}
+  .modal-bottom{border-top:1px dashed var(--line-on-dark);padding-top:2rem;margin-top:auto;display:flex;flex-direction:column;gap:1rem;opacity:0;transition:opacity .6s cubic-bezier(.16,1,.3,1);transition-delay:600ms}
+  .modal-menu.is-open .modal-bottom{opacity:1}
+  @media (min-width:640px){.modal-bottom{flex-direction:row;align-items:end;justify-content:space-between}}
+  .modal-contact{font-size:1.125rem;color:#fff}
+  .modal-city{font-size:.875rem;color:rgba(255,255,255,.6)}
+  .modal-socials{display:flex;gap:1rem;list-style:none}
+  .modal-socials a{font-size:.875rem;text-transform:uppercase;letter-spacing:.16em;color:rgba(255,255,255,.6)}
+  .modal-socials a:hover{color:#fff}
+</style>
+</head>
+<body>
+
+  <a href="#top" class="skip-link">Skip to content</a>
+
+  <header class="editorial-header" aria-label="Site header">
+    <div class="editorial-header-grid">
+      <div class="editorial-header-meta editorial-header-hidden-lg">
+        <p>Digital &amp; Generative Artist</p>
+        <p>Light · Code · Memory</p>
+      </div>
+
+      <a href="#top" class="editorial-brand" aria-label="Kai Nomura, halaman utama">
+        <span class="diamond-mark" aria-hidden="true"></span>
+        <span class="logo-row">kai nomura</span>
+      </a>
+
+      <div class="editorial-header-right">
+        <nav class="editorial-header-nav editorial-header-hidden-lg" aria-label="Navigasi utama">
+          <a href="#works">Works</a>
+          <a href="#about">About</a>
+          <a href="#process">Process</a>
+        </nav>
+        <button type="button" class="menu-button" id="menuBtn" aria-expanded="false" aria-controls="modalMenu">
+          <span class="menu-word">Menu</span>
+          <span class="hamburger" aria-hidden="true"><span class="hamburger-bar"></span><span class="hamburger-bar"></span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <section id="top" class="hero" data-reveal>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow eyebrow-light" data-reveal>
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-label">Digital &amp; generative artist</span>
+          </div>
+          <h1 class="hero-h1" data-reveal="line">
+            Light, <span class="accent">written</span> in code.
+          </h1>
+          <p class="hero-lead" data-reveal>
+            Kai Nomura builds immersive works where light, memory, and machine become one material — generative installations and editioned prints, exhibited worldwide and held in private collections.
+          </p>
+          <div class="hero-cta-row" data-reveal>
+            <a href="#works" class="cta-button cta-light-solid">View the work <span class="arrow">→</span></a>
+            <a href="#acquire" class="cta-button cta-light-ghost">Acquire a piece <span class="arrow">→</span></a>
+          </div>
+          <div class="hero-facts" data-reveal>
+            <dl>
+              <dt>Based</dt><dd>Kyoto · Berlin</dd>
+              <dt>Working since</dt><dd>2004</dd>
+              <dt>Mediums</dt><dd>Code, light, print</dd>
+            </dl>
+          </div>
+          <div class="hero-scroll-cue" data-reveal>
+            <span>Scroll to enter</span>
+            <span class="scroll-cue-line"></span>
+          </div>
+        </div>
+        <div class="hero-media" data-reveal="plate">
+    <section class="statement" data-reveal>
+      <div class="statement-inner">
+        <div class="eyebrow eyebrow-light statement-eyebrow" data-reveal>
+          <span class="eyebrow-line"></span>
+          <span class="eyebrow-label">The practice</span>
+        </div>
+        <p class="statement-passage" data-reveal>
+          For two decades I have treated code as a material — as physical as clay, as fleeting as light. My work is not made by the machine; it is made with it. Each system is tuned until it breathes, then released to find its own form.
+        </p>
+        <span class="statement-signature" data-reveal>— K.N.</span>
+      </div>
+    </section>
+
+    <section id="works" class="featured-works" data-reveal>
+      <div class="featured-inner">
+        <div class="section-heading section-heading-light">
+          <div class="eyebrow eyebrow-light" data-reveal>
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-label">Selected works</span>
+          </div>
+          <h2 data-reveal="line">A field of light, never the same <span class="accent">light,</span></h2>
+        </div>
+        <div class="works-grid">
+          <article class="work-item" data-reveal="plate">
+            <figure class="work-figure">
+              <div class="plate plate-3by2">
+                <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/artist-32290926f6/site/art-l1.webp" alt="Ma (間) — Generative light installation" loading="lazy" decoding="async" />
+              </div>
+              <figcaption class="work-caption">
+                <div class="work-caption-left">
+                  <h3>Ma (間)</h3>
+                  <p>Generative light installation</p>
+                </div>
+                <span class="work-caption-year">2024</span>
+              </figcaption>
+            </figure>
+          </article>
+          <article class="work-item" data-reveal="plate">
+            <figure class="work-figure">
+              <div class="plate plate-3by2">
+                <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/artist-32290926f6/site/art-l2.webp" alt="Tidal Memory — Real-time projection, sound" loading="lazy" decoding="async" />
+              </div>
+              <figcaption class="work-caption">
+                <div class="work-caption-left">
+                  <h3>Tidal Memory</h3>
+                  <p>Real-time projection, sound</p>
+                </div>
+                <span class="work-caption-year">2023</span>
+              </figcaption>
+            </figure>
+          </article>
+          <article class="work-item" data-reveal="plate">
+            <figure class="work-figure">
+              <div class="plate plate-3by4">
+                <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/artist-32290926f6/site/art-p3.webp" alt="Hanabi Engine — Generative print series" loading="lazy" decoding="async" />
+              </div>
+              <figcaption class="work-caption">
+                <div class="work-caption-left">
+                  <h3>Hanabi Engine</h3>
+                  <p>Generative print series</p>
+                </div>
+                <span class="work-caption-year">2024</span>
+              </figcaption>
+            </figure>
+          </article>
+          <article class="work-item" data-reveal="plate">
+            <figure class="work-figure">
+              <div class="plate plate-3by2">
+                <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/artist-32290926f6/site/art-l4.webp" alt="Silent Architecture — LED matrix, custom code" loading="lazy" decoding="async" />
+              </div>
+              <figcaption class="work-caption">
+                <div class="work-caption-left">
+                  <h3>Silent Architecture</h3>
+                  <p>LED matrix, custom code</p>
+                </div>
+                <span class="work-caption-year">2022</span>
+              </figcaption>
+            </figure>
+          </article>
+          <article class="work-item" data-reveal="plate">
+            <figure class="work-figure">
+              <div class="plate plate-3by2">
+                <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/artist-32290926f6/site/art-l3.webp" alt="After Image — Archival pigment print" loading="lazy" decoding="async" />
+              </div>
+              <figcaption class="work-caption">
+                <div class="work-caption-left">
+                  <h3>After Image</h3>
+                  <p>Archival pigment print</p>
+                </div>
+                <span class="work-caption-year">2025</span>
+              </figcaption>
+            </figure>
+          </article>
+          <article class="work-item" data-reveal="plate">
+            <figure class="work-figure">
+              <div class="plate plate-3by2">
+                <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/artist-32290926f6/site/art-l5.webp" alt="Static Garden — Interactive installation" loading="lazy" decoding="async" />
+              </div>
+              <figcaption class="work-caption">
+                <div class="work-caption-left">
+                  <h3>Static Garden</h3>
+                  <p>Interactive installation</p>
+                </div>
+                <span class="work-caption-year">2023</span>
+              </figcaption>
+            </figure>
+          </article>
+        </div>
+      </div>
+    <section class="pinned-cta" data-reveal>
+      <div class="pinned-inner">
+        <div class="pinned-copy">
+          <div class="eyebrow eyebrow-dark pinned-eyebrow" data-reveal>
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-label">Acquire</span>
+          </div>
+          <h2 class="pinned-h2" data-reveal="line">Some works only exist once.</h2>
+          <p class="pinned-body" data-reveal>
+            Each edition is signed, certified, and released in a strictly limited run. When it is gone, it is gone.
+          </p>
+          <a href="#acquire" class="cta-button cta-dark-solid pinned-cta-btn" data-reveal>See what's available <span class="arrow">→</span></a>
+        </div>
+        <div class="pinned-media" data-reveal="plate">
+          <div class="plate plate-3by4" style="height:100%;">
+            <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/artist-32290926f6/site/art-p2.webp" alt="" loading="lazy" decoding="async" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="principles" data-reveal>
+      <div class="principles-inner">
+        <div class="section-heading section-heading-light">
+          <div class="eyebrow eyebrow-light" data-reveal>
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-label">Studio principles</span>
+          </div>
+          <h2 data-reveal="line">Four rules the studio runs on.</h2>
+        </div>
+        <div class="principles-grid">
+          <article class="principle-card" data-reveal>
+            <span class="principle-index">01</span>
+            <h3>The code is the brush.</h3>
+            <p>Tools should vanish. What remains on the wall is feeling, not technique.</p>
+          </article>
+          <article class="principle-card" data-reveal>
+            <span class="principle-index">02</span>
+            <h3>Impermanence is the medium.</h3>
+            <p>A work that can change is more alive than one fixed forever in glass.</p>
+          </article>
+          <article class="principle-card" data-reveal>
+            <span class="principle-index">03</span>
+            <h3>Light belongs to no one.</h3>
+            <p>I borrow it, shape it, and give it back. The viewer completes the piece.</p>
+          </article>
+        </div>
+      </div>
+    <section id="about" class="about" data-reveal>
+      <div class="about-inner">
+        <div class="about-top">
+          <div class="about-left">
+            <div class="eyebrow eyebrow-light about-eyebrow" data-reveal>
+              <span class="eyebrow-line"></span>
+              <span class="eyebrow-label">About</span>
+            </div>
+            <h2 class="about-h2" data-reveal="line">I make work that disappears the moment you understand it.</h2>
+          </div>
+          <div class="about-right">
+            <p class="about-para" data-reveal>I grew up between two cities and two alphabets, and I think that is why impermanence never frightened me. My earliest pieces were small programs that drew with light and then forgot what they had drawn.</p>
+            <p class="about-para" data-reveal>Today my studio sits somewhere between an observatory and a workshop. I write the systems, tune them by hand, and let them run until something honest appears. Then I step back.</p>
+            <p class="about-para" data-reveal>When a work leaves the studio, it keeps changing. That is the point. I am not selling an object so much as a way of paying attention.</p>
+          </div>
+        </div>
+        <div class="about-photos">
+          <div class="photo-cell photo-cell-3by2" data-reveal="plate">
+            <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/artist-32290926f6/site/art-l1.webp" alt="Studio light study" loading="lazy" decoding="async" />
+          </div>
+          <div class="photo-cell photo-cell-3by2" data-reveal="plate">
+            <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/artist-32290926f6/site/art-l2.webp" alt="Installation detail" loading="lazy" decoding="async" />
+          </div>
+          <div class="photo-cell photo-cell-3by2" data-reveal="plate">
+            <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/artist-32290926f6/site/art-l3.webp" alt="Work in progress" loading="lazy" decoding="async" />
+          </div>
+        </div>
+        <div class="facts-ledger" data-reveal>
+          <dl>
+            <dt>Based</dt><dd>Kyoto · Berlin</dd>
+            <dt>Working since</dt><dd>2004</dd>
+            <dt>Mediums</dt><dd>Code, light, print</dd>
+            <dt>Represented by</dt><dd>Meridian Gallery</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="process" class="process" data-reveal>
+      <div class="process-inner">
+        <div class="process-left">
+          <div class="process-sticky">
+            <div class="section-heading section-heading-light">
+              <div class="eyebrow eyebrow-light" data-reveal>
+                <span class="eyebrow-line"></span>
+                <span class="eyebrow-label">The studio process</span>
+              </div>
+              <h2 data-reveal="line">From observation to exhibition.</h2>
+            </div>
+          </div>
+        </div>
+        <div class="process-right">
+          <ol class="process-steps">
+            <li class="process-step" data-reveal>
+              <span class="step-index">01</span>
+              <div class="step-content">
+                <h3>Observe</h3>
+                <p>Months of looking — at tides, crowds, signal noise, the way a room holds dusk. Nothing is sketched yet.</p>
+              </div>
+            </li>
+            <li class="process-step" data-reveal>
+              <span class="step-index">02</span>
+              <div class="step-content">
+                <h3>Compose</h3>
+                <p>I write the rules of the system: how light is born, how it decays, what it remembers. The score before the symphony.</p>
+              </div>
+            </li>
+            <li class="process-step" data-reveal>
+              <span class="step-index">03</span>
+              <div class="step-content">
+                <h3>Generate</h3>
+                <p>The system runs for days. I sit with it, tune it by hand, and wait for the moment it stops being mine.</p>
+              </div>
+            </li>
+            <li class="process-step" data-reveal>
+              <span class="step-index">04</span>
+              <div class="step-content">
+                <h3>Exhibit</h3>
+                <p>Each work is editioned, certified, and installed — in a gallery, a private collection, or a screen in your home.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    <section id="acquire" class="acquire" data-reveal>
+      <div class="acquire-inner">
+        <div class="acquire-header">
+          <div>
+            <div class="eyebrow eyebrow-light" data-reveal>
+              <span class="eyebrow-line"></span>
+              <span class="eyebrow-label">Acquire</span>
+            </div>
+            <h2 data-reveal="line">Own a piece of the field.</h2>
+          </div>
+          <p class="acquire-lead" data-reveal>Limited editions, each signed and accompanied by a certificate of authenticity and a lifetime conservation guarantee. Worldwide shipping, fully insured.</p>
+        </div>
+        <div class="acquire-grid">
+          <article class="acquire-card" data-reveal>
+            <a href="#contact" aria-label="Enquire about After Image — Plate I">
+              <div class="acquire-card-img plate plate-3by2">
+                <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/artist-32290926f6/site/art-l4.webp" alt="After Image — Plate I" loading="lazy" decoding="async" />
+              </div>
+              <div class="acquire-card-info">
+                <div class="acquire-card-info-left">
+                  <h3>After Image — Plate I</h3>
+                  <p>Archival pigment print, 90 × 112 cm</p>
+                  <p>Edition of 12</p>
+                </div>
+                <span class="acquire-card-info-right">€4,800</span>
+              </div>
+            </a>
+          </article>
+          <article class="acquire-card" data-reveal>
+            <a href="#contact" aria-label="Enquire about Hanabi Engine — 03">
+              <div class="acquire-card-img plate plate-3by4">
+                <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/artist-32290926f6/site/art-p2.webp" alt="Hanabi Engine — 03" loading="lazy" decoding="async" />
+              </div>
+              <div class="acquire-card-info">
+                <div class="acquire-card-info-left">
+                  <h3>Hanabi Engine — 03</h3>
+                  <p>Generative print, 70 × 93 cm</p>
+                  <p>Edition of 25</p>
+                </div>
+                <span class="acquire-card-info-right">€2,400</span>
+              </div>
+            </a>
+          </article>
+          <article class="acquire-card" data-reveal>
+            <a href="#contact" aria-label="Enquire about Ma (間) — Still">
+              <div class="acquire-card-img plate plate-3by2">
+                <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/artist-32290926f6/site/art-l5.webp" alt="Ma (間) — Still" loading="lazy" decoding="async" />
+              </div>
+              <div class="acquire-card-info">
+                <div class="acquire-card-info-left">
+                  <h3>Ma (間) — Still</h3>
+                  <p>Editioned digital work, 4K, with display</p>
+                  <p>Edition of 8</p>
+                </div>
+                <span class="acquire-card-info-right">€6,200</span>
+              </div>
+            </a>
+          </article>
+          <article class="acquire-card" data-reveal>
+            <a href="#contact" aria-label="Enquire about Tidal Memory — Frame 41">
+              <div class="acquire-card-img plate plate-3by4">
+                <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/artist-32290926f6/site/art-p3.webp" alt="Tidal Memory — Frame 41" loading="lazy" decoding="async" />
+              </div>
+              <div class="acquire-card-info">
+                <div class="acquire-card-info-left">
+                  <h3>Tidal Memory — Frame 41</h3>
+                  <p>Archival pigment print, 100 × 69 cm</p>
+                  <p>Edition of 30</p>
+                </div>
+                <span class="acquire-card-info-right">€1,950</span>
+              </div>
+            </a>
+          </article>
+        </div>
+        <div class="acquire-bottom" data-reveal>
+          <a href="#contact" class="cta-button cta-light-solid">Enquire about a work <span class="arrow">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="pinned-cta pinned-cta-2" data-reveal>
+      <div class="pinned-inner">
+        <div class="pinned-copy">
+          <div class="eyebrow eyebrow-dark pinned-eyebrow" data-reveal>
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-label">Begin</span>
+          </div>
+          <h2 class="pinned-h2" data-reveal="line">Start with a single conversation.</h2>
+          <p class="pinned-body" data-reveal>
+            Acquiring an edition, planning a commission, or simply curious — write to the studio. No pressure, just a real reply.
+          </p>
+          <a href="mailto:studio@kainomura.art" class="cta-button cta-dark-solid pinned-cta-btn" data-reveal>Write to the studio <span class="arrow">→</span></a>
+        </div>
+      </div>
+    <section class="testimonials" data-reveal>
+      <div class="testimonials-inner">
+        <div class="section-heading section-heading-light">
+          <div class="eyebrow eyebrow-light" data-reveal>
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-label">In their words</span>
+          </div>
+          <h2 data-reveal="line">What collectors and curators say.</h2>
+        </div>
+        <div class="testimonials-grid">
+          <figure class="testimonial-card" data-reveal>
+            <blockquote>"Standing inside one of Nomura's installations, you stop checking your phone. Time slows down. That is the rarest thing an artwork can do now."</blockquote>
+            <figcaption>
+              <p>Elena Vossberg</p>
+              <p>Curator, Kunsthalle Nord</p>
+            </figcaption>
+          </figure>
+          <figure class="testimonial-card" data-reveal>
+            <blockquote>"We bought a print and ended up rearranging the whole room around it. It changes with the daylight — it is never the same painting twice."</blockquote>
+            <figcaption>
+              <p>Marcus &amp; Lia Hartmann</p>
+              <p>Private collectors, Zürich</p>
+            </figcaption>
+          </figure>
+          <figure class="testimonial-card" data-reveal>
+            <blockquote>"Kai is one of the few artists working with code who never lets the technology become the subject. The work is always, quietly, about us."</blockquote>
+            <figcaption>
+              <p>Daniel Asante</p>
+              <p>Director, Lumen Festival</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="exhibitions" data-reveal>
+      <div class="exhibitions-inner">
+        <div class="section-heading section-heading-light" style="margin-bottom:4rem;">
+          <div class="eyebrow eyebrow-light" data-reveal>
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-label">Exhibited &amp; collected</span>
+          </div>
+          <h2 data-reveal="line">Shown in good company.</h2>
+        </div>
+        <ul class="exhibitions-list">
+          <li data-reveal><span class="exhibitions-index">01</span><span class="exhibitions-venue">Meridian Gallery</span></li>
+          <li data-reveal><span class="exhibitions-index">02</span><span class="exhibitions-venue">Aurora Biennale</span></li>
+          <li data-reveal><span class="exhibitions-index">03</span><span class="exhibitions-venue">Lumen Festival</span></li>
+          <li data-reveal><span class="exhibitions-index">04</span><span class="exhibitions-venue">Kunsthalle Nord</span></li>
+          <li data-reveal><span class="exhibitions-index">05</span><span class="exhibitions-venue">Pavilion 9</span></li>
+          <li data-reveal><span class="exhibitions-index">06</span><span class="exhibitions-venue">Nocturne Foundation</span></li>
+          <li data-reveal><span class="exhibitions-index">07</span><span class="exhibitions-venue">Verso Institute</span></li>
+          <li data-reveal><span class="exhibitions-index">08</span><span class="exhibitions-venue">Halcyon Trust</span></li>
+          <li data-reveal><span class="exhibitions-index">09</span><span class="exhibitions-venue">Field Museum of Light</span></li>
+          <li data-reveal><span class="exhibitions-index">10</span><span class="exhibitions-venue">Serra Collection</span></li>
+        </ul>
+      </div>
+    <section id="faq" class="faq" data-reveal>
+      <div class="faq-inner">
+        <div class="faq-left">
+          <div class="section-heading section-heading-light">
+            <div class="eyebrow eyebrow-light" data-reveal>
+              <span class="eyebrow-line"></span>
+              <span class="eyebrow-label">Questions</span>
+            </div>
+            <h2 data-reveal="line">Before you acquire.</h2>
+          </div>
+        </div>
+        <div class="faq-right">
+          <div class="faq-accordion">
+            <div class="faq-row" data-reveal>
+              <button class="faq-header" type="button" aria-expanded="false" aria-controls="faq-panel-1" id="faq-btn-1">
+                <span>How are the editions authenticated?</span>
+                <span class="faq-plus">+</span>
+              </button>
+              <div class="faq-panel" id="faq-panel-1" role="region" aria-labelledby="faq-btn-1">
+                <p>Every work ships with a signed certificate of authenticity, an embedded edition number, and a registry entry held by the studio. Digital works include a verifiable provenance record.</p>
+              </div>
+            </div>
+            <div class="faq-row" data-reveal>
+              <button class="faq-header" type="button" aria-expanded="false" aria-controls="faq-panel-2" id="faq-btn-2">
+                <span>Do you ship worldwide?</span>
+                <span class="faq-plus">+</span>
+              </button>
+              <div class="faq-panel" id="faq-panel-2" role="region" aria-labelledby="faq-btn-2">
+                <p>Yes. All works are shipped fully insured, in archival packaging, by specialist art couriers. Lead time is typically two to four weeks depending on framing and destination.</p>
+              </div>
+            </div>
+            <div class="faq-row" data-reveal>
+              <button class="faq-header" type="button" aria-expanded="false" aria-controls="faq-panel-3" id="faq-btn-3">
+                <span>Can I commission an original work?</span>
+                <span class="faq-plus">+</span>
+              </button>
+              <div class="faq-panel" id="faq-panel-3" role="region" aria-labelledby="faq-btn-3">
+                <p>Selectively. The studio takes on a small number of commissions each year — site-specific installations and bespoke generative works for collectors and institutions.</p>
+              </div>
+            </div>
+            <div class="faq-row" data-reveal>
+              <button class="faq-header" type="button" aria-expanded="false" aria-controls="faq-panel-4" id="faq-btn-4">
+                <span>How do I care for a generative or screen-based piece?</span>
+                <span class="faq-plus">+</span>
+              </button>
+              <div class="faq-panel" id="faq-panel-4" role="region" aria-labelledby="faq-btn-4">
+                <p>Editioned digital works arrive with a calibrated display and a lifetime conservation guarantee. The studio handles updates, replacements, and migration so the work outlives the hardware.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer" data-reveal>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="#top" class="footer-logo" aria-label="Kai Nomura">
+            <span class="diamond-mark" aria-hidden="true"></span>
+            <span>kai nomura</span>
+          </a>
+          <p class="footer-tagline" data-reveal>Light, written in code.</p>
+          <a href="mailto:studio@kainomura.art" class="footer-mail" data-reveal>studio@kainomura.art</a>
+        </div>
+        <div class="footer-explore">
+          <p class="footer-col-title">Explore</p>
+          <ul class="footer-col-list">
+            <li><a href="#works">Works</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#process">Process</a></li>
+            <li><a href="#acquire">Acquire</a></li>
+          </ul>
+        </div>
+        <div class="footer-studio">
+          <p class="footer-col-title">Studio</p>
+          <ul class="footer-col-list">
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="#contact">Commissions</a></li>
+            <li><a href="#contact">Press kit</a></li>
+            <li><a href="#contact">Newsletter</a></li>
+          </ul>
+        </div>
+        <div class="footer-follow">
+          <p class="footer-col-title">Follow</p>
+          <ul class="footer-social">
+            <li><a href="https://instagram.com" target="_blank" rel="noreferrer noopener">Instagram</a></li>
+            <li><a href="https://behance.net" target="_blank" rel="noreferrer noopener">Behance</a></li>
+            <li><a href="https://vimeo.com" target="_blank" rel="noreferrer noopener">Vimeo</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-wordmark" aria-hidden="true">Nomura</div>
+      <div class="footer-legal">
+        <p class="footer-copy">© 2026 Kai Nomura Studio. All rights reserved.</p>
+        <ul class="footer-legal-links">
+          <li><a href="#">Privacy</a></li>
+          <li><a href="#">Terms</a></li>
+        </ul>
+      </div>
+  <div class="modal-menu" id="modalMenu" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-menu-panel"></div>
+    <div class="modal-content">
+      <div class="modal-top">
+        <span class="modal-label">Menu</span>
+        <button type="button" class="modal-close" id="modalClose">Close <span aria-hidden="true">✕</span></button>
+      </div>
+      <nav class="modal-nav" aria-label="Modal navigation">
+        <a href="#works" class="modal-link"><span class="modal-link-index">01</span>Works</a>
+        <a href="#about" class="modal-link"><span class="modal-link-index">02</span>About</a>
+        <a href="#process" class="modal-link"><span class="modal-link-index">03</span>Process</a>
+        <a href="#acquire" class="modal-link"><span class="modal-link-index">04</span>Acquire</a>
+        <a href="#contact" class="modal-link"><span class="modal-link-index">05</span>Contact</a>
+      </nav>
+      <div class="modal-bottom">
+        <div>
+          <a href="mailto:studio@kainomura.art" class="modal-contact">studio@kainomura.art</a>
+          <span class="modal-city">Kyoto · Berlin</span>
+        </div>
+        <ul class="modal-socials">
+          <li><a href="https://instagram.com" target="_blank" rel="noreferrer noopener">Instagram</a></li>
+          <li><a href="https://behance.net" target="_blank" rel="noreferrer noopener">Behance</a></li>
+          <li><a href="https://vimeo.com" target="_blank" rel="noreferrer noopener">Vimeo</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+    </div>
+  <script type="module">
+    import Lenis from "https://cdn.jsdelivr.net/npm/lenis@1.3.19/+esm";
+
+    const lenis = new Lenis({ smoothWheel: true });
+    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+
+    const html = document.documentElement;
+    const modal = document.getElementById("modalMenu");
+    const menuBtn = document.getElementById("menuBtn");
+    const closeBtn = document.getElementById("modalClose");
+    let modalOpen = false;
+
+    function lockScroll() {
+      lenis.stop();
+      html.style.overflow = "hidden";
+      html.style.height = "100%";
+      html.style.position = "relative";
+    }
+    function unlockScroll() {
+      lenis.start();
+      html.style.overflow = "";
+      html.style.height = "";
+      html.style.position = "";
+    }
+
+    function openModal() {
+      modalOpen = true;
+      modal.setAttribute("aria-hidden", "false");
+      modal.classList.add("is-open");
+      menuBtn.setAttribute("aria-expanded", "true");
+      lockScroll();
+    }
+    function closeModal() {
+      modalOpen = false;
+      modal.setAttribute("aria-hidden", "true");
+      modal.classList.remove("is-open");
+      menuBtn.setAttribute("aria-expanded", "false");
+      unlockScroll();
+    }
+
+    menuBtn.addEventListener("click", () => { if (modalOpen) closeModal(); else openModal(); });
+    closeBtn.addEventListener("click", closeModal);
+
+    modal.querySelectorAll(".modal-link").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        closeModal();
+        const target = document.querySelector(link.getAttribute("href"));
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    const observerOptions = { threshold: 0, rootMargin: "0px 0px -10% 0px" };
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll("[data-reveal]").forEach((el) => {
+      revealObserver.observe(el);
+    });
+
+    function splitIntoWords(selector, staggerMs) {
+      document.querySelectorAll(selector).forEach((el) => {
+        if (el.dataset.splitDone) return;
+        const text = el.textContent;
+        el.innerHTML = "";
+        const words = text.split(/(\s+)/);
+        words.forEach((word, i) => {
+          const span = document.createElement("span");
+          span.className = "word-reveal";
+          span.style.setProperty("--word-delay", i * staggerMs + "ms");
+          span.textContent = word;
+          el.appendChild(span);
+        });
+        el.dataset.splitDone = "true";
+      });
+    }
+
+    function splitIntoLines(selector, staggerMs) {
+      document.querySelectorAll(selector).forEach((el) => {
+        if (el.dataset.splitDone) return;
+        const text = el.textContent;
+        el.innerHTML = "";
+        const words = text.split(/(\s+)/);
+        words.forEach((word, i) => {
+          const span = document.createElement("span");
+          span.style.display = "inline-block";
+          span.style.transition = "opacity 1s cubic-bezier(0.16,1,0.3,1), transform 1s cubic-bezier(0.16,1,0.3,1), clip-path 1s cubic-bezier(0.16,1,0.3,1)";
+          span.style.transitionDelay = i * staggerMs + "ms";
+          span.style.opacity = "0";
+          span.style.transform = "translateY(110%)";
+          span.style.clipPath = "inset(0 0 100% 0)";
+          span.textContent = word;
+          el.appendChild(span);
+        });
+        el.dataset.splitDone = "true";
+      });
+    }
+
+    splitIntoWords(".hero-lead", 18);
+    splitIntoWords(".statement-passage", 30);
+    splitIntoWords(".about-para", 10);
+    splitIntoWords(".pinned-body", 16);
+
+    splitIntoLines(".hero-h1", 140);
+    splitIntoLines(".section-heading h2", 90);
+    splitIntoLines(".about-h2", 90);
+    splitIntoLines(".pinned-h2", 90);
+
+    function isMobile() { return window.matchMedia("(max-width: 768px)").matches; }
+
+    function updateParallax() {
+      if (isMobile()) return;
+      const vh = window.innerHeight;
+      document.querySelectorAll(".works-grid .plate img").forEach((img) => {
+        const rect = img.getBoundingClientRect();
+        const progress = (vh - rect.top) / (vh + rect.height);
+        const clamped = Math.max(0, Math.min(1, progress));
+        const translateY = (2.5 - clamped * 5) + "rem";
+        img.style.transform = "translateY(" + translateY + ")";
+      });
+    }
+
+    lenis.on("scroll", () => {
+      updateParallax();
+    });
+    updateParallax();
+
+    document.querySelectorAll(".faq-header").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const isOpen = btn.getAttribute("aria-expanded") === "true";
+        const panelId = btn.getAttribute("aria-controls");
+        const panel = document.getElementById(panelId);
+
+        if (isOpen) {
+          btn.setAttribute("aria-expanded", "false");
+          btn.querySelector(".faq-plus").style.transform = "rotate(0deg)";
+          panel.style.maxHeight = "0";
+          panel.style.opacity = "0";
+        } else {
+          btn.setAttribute("aria-expanded", "true");
+          btn.querySelector(".faq-plus").style.transform = "rotate(45deg)";
+          panel.style.maxHeight = panel.scrollHeight + "px";
+          panel.style.opacity = "1";
+        }
+      });
+    });
+
+    new ResizeObserver(() => {
+      document.querySelectorAll(".faq-row.open .faq-panel").forEach((panel) => {
+        panel.style.maxHeight = panel.scrollHeight + "px";
+      });
+    }).observe(document.body);
+
+    document.fonts.ready.then(() => {
+      html.classList.add("motion-ready");
+    });
+  </script>
+</body>
+</html>
+  </footer>
+    </section>
+    </section>
+    </section>
+    </section>
+    </section>
+          <div class="plate plate-3by4" style="height:100%;">
+            <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/artist-32290926f6/site/art-p1.webp" alt="Kai Nomura — portrait" loading="lazy" decoding="async" />
+          </div>
+        </div>
+      </div>
+    </section>
+  @media (min-width:1024px){.exhibitions-venue{font-size:1.5rem}}
+  .acquire-bottom{margin-top:4rem;text-align:center}
+  .principle-card{border-top:1px dashed var(--line);padding-top:2rem;display:flex;flex-direction:column}
+  .principle-index{font-family:"Playfair Display",serif;font-size:1.5rem;color:var(--ink)}
+  .principle-card h3{margin-top:1.5rem;font-size:1.25rem;font-weight:500;color:var(--ink);line-height:1.2}
+  .principle-card p{margin-top:.75rem;font-size:1rem;line-height:1.7;color:var(--ink-muted)}
+  .word-reveal{display:inline-block;opacity:0;transform:translateY(.8rem);transition:opacity .72s cubic-bezier(.165,.84,.44,1),transform .72s cubic-bezier(.165,.84,.44,1);transition-delay:var(--word-delay,0ms)}
+  .is-visible .word-reveal{opacity:1;transform:translateY(0)}
+  @media (prefers-reduced-motion: reduce){
+    *,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
+    [data-reveal],.word-reveal{opacity:1;transform:none;clip-path:none;transition:none!important}
+  }
+  .items-start{align-items:flex-start}.items-baseline{align-items:baseline}
+  .justify-center{justify-content:center}.justify-between{justify-content:space-between}
+  .justify-start{justify-content:flex-start}.justify-end{justify-content:flex-end}
+  .flex-wrap{flex-wrap:wrap}.flex-1{flex:1}.w-full{width:100%}
+
+  .rule-dashed{border-top:1px dashed var(--line)}
+  .rule-dashed-dark{border-top:1px dashed var(--line-on-dark)}
+</style>
