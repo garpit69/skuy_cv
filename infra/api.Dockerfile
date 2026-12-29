@@ -10,7 +10,7 @@ COPY package-lock.json package-lock.json
 COPY packages/shared/package.json packages/shared/package.json
 COPY packages/templates/package.json packages/templates/package.json
 COPY apps/api/package.json apps/api/package.json
-RUN npm install --workspace @skuy-cv/api --include-workspace-root --no-audit --no-fund
+RUN npm ci --workspace @skuy-cv/api --include-workspace-root --no-audit --no-fund
 
 # Source + Prisma client.
 COPY tsconfig.base.json ./

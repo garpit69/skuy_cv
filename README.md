@@ -151,6 +151,30 @@ Tanpa Docker: set `NODE_ENV=production`, `DATABASE_URL`, `REDIS_URL`, `AUTH_SECR
 
 > ⚠️ Jalankan pembuatan secret hanya saat setup pertama. Pertahankan `infra/.env` dan `infra/secrets/db_password.txt` untuk deployment berikutnya; jangan commit atau membagikannya. `DB_PASSWORD`, `AUTH_SECRET`, `AUTH_PEPPER`, `DATA_KEYS`, dan `RESEND_API_KEY` **wajib** di produksi. Simpan backup `DATA_KEYS` (data terenkripsi tidak bisa dibaca tanpa kuncinya).
 
+## Kandidat demo gratis: Railway + Neon
+
+Konfigurasi Docker yang sudah ada dapat dipakai untuk menguji Railway Free tanpa kartu: buat dua service dari repository yang sama, arahkan keduanya ke root repository, lalu atur `RAILWAY_DOCKERFILE_PATH` masing-masing ke `/infra/web.Dockerfile` dan `/infra/api.Dockerfile`. Railway menyediakan subdomain `*.up.railway.app`; domain kustom sendiri tidak termasuk gratis. Gunakan subdomain Railway untuk kedua service, bukan Vercel untuk web dan Railway untuk API, agar origin frontend/API tetap satu site untuk cookie refresh yang `SameSite=Strict`.
+
+Urutan setup:
+
+1. Buat PostgreSQL di Neon Free. Buat service `Web` dan `API` di Railway yang terhubung ke branch repository Anda.
+2. Pada service `API`, set `RAILWAY_DOCKERFILE_PATH=/infra/api.Dockerfile`, tambahkan volume dengan mount path `/data`, dan set variabel:
+   - `NODE_ENV=production`
+   - `DATABASE_URL` ke connection string Neon
+   - `AUTH_SECRET`, `AUTH_PEPPER`, dan `DATA_KEYS` ke rahasia unik yang dibuat lokal
+   - `WEB_ORIGIN` dan `WEB_URL` ke origin HTTPS subdomain service Web, tanpa path
+   - `CORS_ORIGINS` ke origin Web yang sama
+   - `COOKIE_SECURE=true`
+   - `STORAGE_DIR=/data/storage`
+   - `EXPORT_MAX_CONCURRENT=1`
+   - `RESEND_API_KEY` dan `MAIL_FROM` dari pengirim email yang sudah diverifikasi
+3. Jika Railway melaporkan permission error pada volume untuk image API yang berjalan sebagai `pwuser`, dokumentasi Railway menyarankan `RAILWAY_RUN_UID=0`. Ini menjalankan service sebagai root; gunakan hanya bila diperlukan dan pertimbangkan implikasi keamanannya.
+4. Pada service `Web`, set `RAILWAY_DOCKERFILE_PATH=/infra/web.Dockerfile`. Setelah Railway memberi subdomain untuk Web dan API, set build/runtime variables `NEXT_PUBLIC_API_URL=https://<API-domain>/api/v1`, `NEXT_PUBLIC_WS_URL=https://<API-domain>`, serta `NEXT_PUBLIC_SITE_URL=https://<Web-domain>`, lalu redeploy Web.
+5. Siapkan schema database **sekali** terhadap database Neon yang benar. Di PowerShell, set `$env:DATABASE_URL = '<Neon connection string>'` lalu jalankan `npm run db:push:pg --workspace=apps/api` dari root repository; hapus variabel setelah selesai dengan `Remove-Item Env:DATABASE_URL`. Jangan menaruh connection string di file atau menjalankan `db:push` otomatis pada setiap restart.
+6. Tambahkan health check API `/health`. Uji registrasi dan penerimaan OTP, login/refresh, dashboard admin, edit CV dan Socket.IO, unggah foto, serta PDF Server/DOCX/TXT.
+
+Ini hanya **kandidat uji demo**, bukan jaminan semua fitur akan stabil di paket gratis. Railway Free membatasi setiap service hingga 0,5 GB RAM, tidur saat idle, dan hanya menyediakan volume 0,5 GB; pembuatan PDF memakai Chromium dan berisiko kehabisan memori atau gagal pada batas ini. Pengunjung pertama juga dapat mengalami cold start. Neon Free memiliki batas pemakaian dan dapat scale-to-zero. Email OTP memerlukan kunci Resend serta alamat `MAIL_FROM` yang diverifikasi; tanpa pengirim email yang berfungsi, registrasi normal tidak lengkap. Jangan masukkan rahasia ke GitHub, Vercel, atau chat—isi hanya pada dashboard provider.
+
 ## Keamanan & privasi (ringkas)
 
 - Kata sandi: Argon2id (64 MB) + pepper server; cek kebocoran HIBP (k-anonymity).
